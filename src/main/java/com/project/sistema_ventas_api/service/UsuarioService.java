@@ -42,7 +42,7 @@ public class UsuarioService {
             throw new IllegalArgumentException("La contraseña es obligatoria para usuarios nuevos");
 
         //Buscamos el username para no duplicarlo
-        if (usuarioRepository.findByUsernameAndTienda_Id(requestDTO.getUsername(), tiendaIdActual).isPresent())
+        if (usuarioRepository.findByUsernameAndTienda_IdAndActivo(requestDTO.getUsername(), tiendaIdActual, true).isPresent())
             throw new IllegalArgumentException("El username '" + requestDTO.getUsername() + "' ya está en uso. Elige otro.");
 
         //obtenemos el id de la tienda

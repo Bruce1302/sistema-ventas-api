@@ -17,7 +17,10 @@ public interface VentaMapper {
     @Mapping(target = "cantidadProductosVendidos", ignore = true)
     @Mapping(source = "fechaCreacion", target = "fechaVenta")
     @Mapping(source = "tienda.id", target = "tiendaId")
+    @Mapping(source = "usuario.id", target = "usuarioId")
+    @Mapping(source = "usuario.username", target = "usuarioUsername")
     VentaResponseDTO toDto(Venta venta);
+
 
     Venta toEntity(VentaRequestDTO resquestDTO);
 

@@ -68,6 +68,7 @@ CREATE TABLE venta (
     total DECIMAL(19,2) NOT NULL,
     tienda_id VARCHAR(255),
     tipo_comprobante VARCHAR(20) DEFAULT 'NOTA_VENTA',
+    usuario_id VARCHAR(255),
     serie_numero VARCHAR(20),
     external_id VARCHAR(100),
     estado_sunat VARCHAR(20),
@@ -79,7 +80,8 @@ CREATE TABLE venta (
     fecha_creacion DATETIME(6),
     fecha_actualizacion DATETIME(6),
     CONSTRAINT fk_venta_tienda FOREIGN KEY (tienda_id) REFERENCES tienda (id),
-    CONSTRAINT uk_venta_tienda_idempotency UNIQUE (tienda_id, idempotency_key)
+    CONSTRAINT uk_venta_tienda_idempotency UNIQUE (tienda_id, idempotency_key),
+    CONSTRAINT fk_venta_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id)
 
 );
 
@@ -168,6 +170,7 @@ CREATE TABLE venta (
     total DECIMAL(19,2) NOT NULL,
     tienda_id VARCHAR(255),
     tipo_comprobante VARCHAR(20) DEFAULT 'NOTA_VENTA',
+    usuario_id VARCHAR(255),
     serie_numero VARCHAR(20),
     external_id VARCHAR(100),
     estado_sunat VARCHAR(20),
@@ -179,7 +182,8 @@ CREATE TABLE venta (
     fecha_creacion TIMESTAMP(6),
     fecha_actualizacion TIMESTAMP(6),
     CONSTRAINT fk_venta_tienda FOREIGN KEY (tienda_id) REFERENCES tienda (id),
-    CONSTRAINT uk_venta_tienda_idempotency UNIQUE (tienda_id, idempotency_key)
+    CONSTRAINT uk_venta_tienda_idempotency UNIQUE (tienda_id, idempotency_key),
+    CONSTRAINT fk_venta_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id)
 );
 
 -- 6. Tabla Detalle Venta

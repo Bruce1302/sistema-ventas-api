@@ -47,6 +47,10 @@ public class Venta extends AuditoriaBase{
     @Column(name = "tipo_comprobante", length = 20)
     private TipoComprobante tipoComprobante = TipoComprobante.NOTA_VENTA;
 
+    @ManyToOne
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
+
     @Column(name = "serie_numero", length = 20)
     private String serieNumero; // "FA01-1234" o "BA01-35"
 

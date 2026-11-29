@@ -2,16 +2,14 @@ package com.project.sistema_ventas_api.service;
 
 import com.project.sistema_ventas_api.dto.ventaDTO.VentaRequestDTO;
 import com.project.sistema_ventas_api.dto.ventaDTO.VentaResponseDTO;
-import com.project.sistema_ventas_api.entity.DetalleVenta;
-import com.project.sistema_ventas_api.entity.Producto;
-import com.project.sistema_ventas_api.entity.Tienda;
-import com.project.sistema_ventas_api.entity.Venta;
+import com.project.sistema_ventas_api.entity.*;
 import com.project.sistema_ventas_api.enums.EstadoSunat;
 import com.project.sistema_ventas_api.enums.TipoComprobante;
 import com.project.sistema_ventas_api.exception.RecursoNoEncontradoException;
 import com.project.sistema_ventas_api.mapper.VentaMapper;
 import com.project.sistema_ventas_api.repository.ProductoRepository;
 import com.project.sistema_ventas_api.repository.TiendaRepository;
+import com.project.sistema_ventas_api.repository.UsuarioRepository;
 import com.project.sistema_ventas_api.repository.VentaRepository;
 import com.project.sistema_ventas_api.security.TenantContext;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -19,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -34,15 +33,17 @@ public class VentaService {
     private final ProductoRepository productoRepository;
     private final VentaMapper ventaMapper;
     private final TiendaRepository tiendaRepository;
+    private final UsuarioRepository usuarioRepository;
     private final FacturacionService facturacionService;
     private final TransactionTemplate transactionTemplate;
 
-    public VentaService(VentaRepository ventaRepository, ProductoRepository productoRepository, VentaMapper ventaMapper, TiendaRepository tiendaRepository, FacturacionService facturacionService, TransactionTemplate transactionTemplate)
+    public VentaService(VentaRepository ventaRepository, ProductoRepository productoRepository, VentaMapper ventaMapper, TiendaRepository tiendaRepository, UsuarioRepository usuarioRepository, FacturacionService facturacionService, TransactionTemplate transactionTemplate)
     {
         this.ventaRepository = ventaRepository;
         this.productoRepository = productoRepository;
         this.ventaMapper = ventaMapper;
         this.tiendaRepository = tiendaRepository;
+        this.usuarioRepository = usuarioRepository;
         this.facturacionService = facturacionService;
         this.transactionTemplate = transactionTemplate;
     }
@@ -80,6 +81,10 @@ public class VentaService {
         if (tipoComp == TipoComprobante.FACTURA
                 && (!"6".equals(requestDTO.getClienteTipoDoc()) || requestDTO.getClienteNumDoc() == null || !requestDTO.getClienteNumDoc().trim().matches("\\d{11}")))
             throw new IllegalArgumentException("Para emitir Factura es obligatorio el RUC del cliente.");
+
+        String usernameLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
+        Usuario cajero = usuarioRepository.findByUsernameAndTienda_IdAndActivo(usernameLogueado, tiendaIdActual, true).orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+
 
         // Transacción corta se nloquea stock, descuenta y guarda venta
         Venta ventaGuardada;
@@ -120,6 +125,7 @@ public class VentaService {
                 venta.setTotal(total);
                 venta.setDetalles(detallesAceptados);
                 venta.setTienda(tiendaRef);
+                venta.setUsuario(cajero);
                 venta.setTipoComprobante(tipoComp);
                 venta.setClienteTipoDoc(requestDTO.getClienteTipoDoc());
                 venta.setClienteNumDoc(requestDTO.getClienteNumDoc());
