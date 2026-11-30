@@ -11,7 +11,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, String> {
 
     Optional<Usuario> findByUsernameAndTienda_Id(@NotBlank String username, @NotBlank String tiendaId);
 
-    List<Usuario> findAllByTienda_Id(String tiendaId);
+    List<Usuario> findAllByTienda_IdAndActivo(String tiendaId, Boolean activo);
 
     Optional<Usuario> findByIdAndTienda_Id(String id, String tiendaId);
 

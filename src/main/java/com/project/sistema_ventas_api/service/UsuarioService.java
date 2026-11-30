@@ -60,7 +60,7 @@ public class UsuarioService {
     {
         String tiendaIdActual = TenantContext.getCurrentTenant();
 
-        return  usuarioMapper.toDtoList(usuarioRepository.findAllByTienda_Id(tiendaIdActual));
+        return usuarioMapper.toDtoList(usuarioRepository.findAllByTienda_IdAndActivo(tiendaIdActual, true));
     }
 
     @Transactional(readOnly = true)
