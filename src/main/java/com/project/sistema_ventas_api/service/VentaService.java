@@ -4,6 +4,7 @@ import com.project.sistema_ventas_api.dto.ventaDTO.VentaRequestDTO;
 import com.project.sistema_ventas_api.dto.ventaDTO.VentaResponseDTO;
 import com.project.sistema_ventas_api.entity.*;
 import com.project.sistema_ventas_api.enums.EstadoSunat;
+import com.project.sistema_ventas_api.enums.MetodoPago;
 import com.project.sistema_ventas_api.enums.TipoComprobante;
 import com.project.sistema_ventas_api.exception.RecursoNoEncontradoException;
 import com.project.sistema_ventas_api.mapper.VentaMapper;
@@ -126,6 +127,7 @@ public class VentaService {
                 venta.setDetalles(detallesAceptados);
                 venta.setTienda(tiendaRef);
                 venta.setUsuario(cajero);
+                venta.setMetodoPago(requestDTO.getMetodoPago() != null ? requestDTO.getMetodoPago() : MetodoPago.EFECTIVO);
                 venta.setTipoComprobante(tipoComp);
                 venta.setClienteTipoDoc(requestDTO.getClienteTipoDoc());
                 venta.setClienteNumDoc(requestDTO.getClienteNumDoc());

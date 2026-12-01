@@ -21,6 +21,7 @@ public class VentaResponseDTO {
     private TipoComprobante tipoComprobante;
     private String usuarioId;
     private String usuarioUsername;
+    private String metodoPago;
 
     private String serieNumero;
     private String externalId;

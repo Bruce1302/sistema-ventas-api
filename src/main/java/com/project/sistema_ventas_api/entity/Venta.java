@@ -1,6 +1,7 @@
 package com.project.sistema_ventas_api.entity;
 
 import com.project.sistema_ventas_api.enums.EstadoSunat;
+import com.project.sistema_ventas_api.enums.MetodoPago;
 import com.project.sistema_ventas_api.enums.TipoComprobante;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -50,6 +51,10 @@ public class Venta extends AuditoriaBase{
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "metodo_pago", length = 20)
+    private MetodoPago metodoPago = MetodoPago.EFECTIVO;
 
     @Column(name = "serie_numero", length = 20)
     private String serieNumero; // "FA01-1234" o "BA01-35"
