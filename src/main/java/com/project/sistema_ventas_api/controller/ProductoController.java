@@ -60,9 +60,12 @@ public class ProductoController {
     @GetMapping("/filtrar")
     public Page<ProductoResponseDTO> filtrar(
             @RequestParam(required = false) List<String> categorias,
+            @RequestParam(required = false) List<String> nivelesStock,
+            @RequestParam(required = false) Integer stockMin,
+            @RequestParam(required = false) Integer stockMax,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        return productoService.filtrarCategoria(categorias, page, size);
+        return productoService.filtrarProductos(categorias, nivelesStock, stockMin, stockMax, page, size);
     }
 }

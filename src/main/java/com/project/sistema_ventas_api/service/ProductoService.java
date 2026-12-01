@@ -9,6 +9,7 @@ import com.project.sistema_ventas_api.exception.RecursoNoEncontradoException;
 import com.project.sistema_ventas_api.mapper.ProductoMapper;
 import com.project.sistema_ventas_api.repository.CategoriaRepository;
 import com.project.sistema_ventas_api.repository.ProductoRepository;
+import com.project.sistema_ventas_api.repository.ProductoSpecification;
 import com.project.sistema_ventas_api.repository.TiendaRepository;
 import com.project.sistema_ventas_api.security.TenantContext;
 import jakarta.validation.constraints.NotNull;
@@ -17,6 +18,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Collection;
 import java.util.List;
@@ -30,6 +32,7 @@ public class ProductoService {
     private final ProductoMapper productoMapper;
     private final CategoriaRepository categoriaRepository;
     private final TiendaRepository tiendaRepository;
+
 
     public ProductoService(ProductoRepository productoRepository, ProductoMapper productoMapper, CategoriaRepository categoriaRepository, TiendaRepository tiendaRepository)
     {
@@ -158,6 +161,20 @@ public class ProductoService {
             //De lo contrario hacemos el filtro de esas categorias
             coincidencias = productoRepository.findByCategoria_IdInAndActivo(categorias, true, pageable);
 
+
+        return coincidencias.map(productoMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProductoResponseDTO> filtrarProductos(List<String> categorias, List<String> nivelesStock, Integer stockMin, Integer stockMax, int page, int size)
+    {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Specification<Producto> spec = ProductoSpecification.filtrarProductos(
+                categorias, nivelesStock, stockMin, stockMax
+        );
+
+        Page<Producto> coincidencias = productoRepository.findAll(spec, pageable);
 
         return coincidencias.map(productoMapper::toDto);
     }
