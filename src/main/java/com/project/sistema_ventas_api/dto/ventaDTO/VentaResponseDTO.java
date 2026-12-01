@@ -1,6 +1,7 @@
 package com.project.sistema_ventas_api.dto.ventaDTO;
 
 import com.project.sistema_ventas_api.dto.detalleVentaDTO.DetalleVentaResponseDTO;
+import com.project.sistema_ventas_api.enums.MetodoPago;
 import com.project.sistema_ventas_api.enums.TipoComprobante;
 import lombok.Data;
 
@@ -21,7 +22,7 @@ public class VentaResponseDTO {
     private TipoComprobante tipoComprobante;
     private String usuarioId;
     private String usuarioUsername;
-    private String metodoPago;
+    private MetodoPago metodoPago;
 
     private String serieNumero;
     private String externalId;
