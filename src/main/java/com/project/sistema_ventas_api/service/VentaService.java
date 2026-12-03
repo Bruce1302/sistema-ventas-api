@@ -8,16 +8,11 @@ import com.project.sistema_ventas_api.enums.MetodoPago;
 import com.project.sistema_ventas_api.enums.TipoComprobante;
 import com.project.sistema_ventas_api.exception.RecursoNoEncontradoException;
 import com.project.sistema_ventas_api.mapper.VentaMapper;
-import com.project.sistema_ventas_api.repository.ProductoRepository;
-import com.project.sistema_ventas_api.repository.TiendaRepository;
-import com.project.sistema_ventas_api.repository.UsuarioRepository;
-import com.project.sistema_ventas_api.repository.VentaRepository;
+import com.project.sistema_ventas_api.repository.*;
 import com.project.sistema_ventas_api.security.TenantContext;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -189,16 +184,18 @@ public class VentaService {
     @Transactional(readOnly = true)
     public Page<VentaResponseDTO> listarVentas(int page, int size)
     {
-        //solicitud de paginacion
-        Pageable pageable = PageRequest.of(page, size, Sort.by("fechaCreacion").descending());
+        Sort ordenDesc = Sort.by("fechaCreacion").descending();
 
-        Page<Venta> paginaVentas = ventaRepository.findAllByActivo(true, pageable);
+        // Traemos solo las ultimas 50 ventas activas
+        List<Venta> top50 = ventaRepository.findAllByActivo(true, PageRequest.of(0, 50, ordenDesc)).getContent();
 
-        return paginaVentas.map(venta -> {
-            VentaResponseDTO dto = ventaMapper.toDto(venta);
-            dto.setCantidadProductosVendidos(venta.getDetalles().size());
-            return dto;
-        });
+        // Recortamos la página solicitada (0 a 4 cuando size = 10)
+        int inicio = Math.min(page * size, top50.size());
+        int fin = Math.min(inicio + size, top50.size());
+        List<Venta> sublista = top50.subList(inicio, fin);
+
+        Page<Venta> paginaLimitada = new PageImpl<>(sublista, PageRequest.of(page, size, ordenDesc), top50.size());
+        return paginaLimitada.map(this::mapearVenta);
     }
 
     @Transactional
@@ -246,6 +243,24 @@ public class VentaService {
             return dto;
         });
 
+    }
+
+    @Transactional(readOnly = true)
+    public Page<VentaResponseDTO> filtrarVentas(LocalDateTime fechaInicio, LocalDateTime fechaFin, List<TipoComprobante> tiposComprobante, List<MetodoPago> metodosPago, List<String> usuarioIds, int page, int size)
+    {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("fechaCreacion").descending());
+        Specification<Venta> spec = VentaSpecification.filtrarVentas(
+                fechaInicio, fechaFin, tiposComprobante, metodosPago, usuarioIds
+        );
+
+        return ventaRepository.findAll(spec, pageable).map(this::mapearVenta);
+    }
+
+    private VentaResponseDTO mapearVenta(Venta venta)
+    {
+        VentaResponseDTO dto = ventaMapper.toDto(venta);
+        dto.setCantidadProductosVendidos(venta.getDetalles().size());
+        return dto;
     }
 
     public VentaResponseDTO reenviarVentaSunat(String ventaId)

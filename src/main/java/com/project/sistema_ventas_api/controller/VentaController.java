@@ -2,6 +2,8 @@ package com.project.sistema_ventas_api.controller;
 
 import com.project.sistema_ventas_api.dto.ventaDTO.VentaRequestDTO;
 import com.project.sistema_ventas_api.dto.ventaDTO.VentaResponseDTO;
+import com.project.sistema_ventas_api.enums.MetodoPago;
+import com.project.sistema_ventas_api.enums.TipoComprobante;
 import com.project.sistema_ventas_api.service.VentaService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -57,12 +59,17 @@ public class VentaController {
     }
 
     @GetMapping("/filtrar")
-    public Page<VentaResponseDTO> filtrarVentasPorFecha(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaInicio,
-                                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaFin,
-                                                        @RequestParam(defaultValue = "0") int page,
-                                                        @RequestParam(defaultValue = "10") int size)
+    public Page<VentaResponseDTO> filtrarVentas(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaInicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaFin,
+            @RequestParam(required = false) List<TipoComprobante> tiposComprobante,
+            @RequestParam(required = false) List<MetodoPago> metodosPago,
+            @RequestParam(required = false) List<String> usuarioIds,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size)
     {
-        return ventaService.filtrarVentasPorFecha(fechaInicio, fechaFin, page, size);
+
+        return ventaService.filtrarVentas(fechaInicio, fechaFin, tiposComprobante, metodosPago, usuarioIds, page, size);
     }
 
     @GetMapping("/{id}/pdf")
